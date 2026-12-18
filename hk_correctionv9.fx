@@ -10,9 +10,10 @@ uniform int HKModel <
     ui_type = "combo";
     ui_items = "Custom: Hellwig 2023 / 2022 blend\0Custom: CAM16 2017 + OLED HDR\0CAM16 2017 + OLED H-K\0Hellwig 2022 (hue dependent)\0Hellwig 2023 (quadratic)\0";
     ui_label = "CAM16 H-K Model";
-    ui_tooltip = "2017 uses classic CAM16 colorfulness M with the OLED H-K term, stopping at J = 100.\n"
-                 "2022 uses J + f(h)*C^0.587. 2023 uses sqrt(J^2 + 66*C). Both use revised C.\n"
-                 "Custom modes retain the adjustable hue weighting and, for OLED HDR, the 0.25 highlight floor.";
+    ui_tooltip = "2017 + OLED: a starting point for WOLED or QD-OLED; the H-K extension was studied on both.\n"
+                 "2022: try for its explicit hue-dependent H-K term. 2023: try its newer quadratic model.\n"
+                 "2022 and 2023 are not tied to a panel type; compare on any HDR10 display and choose by eye.\n"
+                 "CAM16 2017 itself has no H-K term. Custom modes add adjustable hue weighting; Custom OLED also has a highlight floor.";
 > = 1;
 
 uniform float Strength <

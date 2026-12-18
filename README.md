@@ -44,6 +44,8 @@ Some tone mappers reduce highlight saturation or use cone-based luminance withou
 - **Hellwig 2023:** `sqrt(J^2 + 66 * C)`, using revised chroma.
 - **Custom Hellwig blend:** interpolates between the 2023 and 2022 results with **Hue Weight**.
 
+For WOLED and QD-OLED displays, the CAM16 2017 + OLED extension is a reasonable starting point: the OLED extension was studied using both display types. Try Hellwig 2022 if you want its explicitly hue-dependent H-K term, or Hellwig 2023 to compare its newer quadratic model. Neither Hellwig model is restricted to a particular panel type; they can also be compared on an HDR10 LCD or Mini-LED display. Choose based on the image and your viewing conditions, not the year alone. These studies do not establish one universally best model for every HDR gaming display.
+
 The year labels identify the underlying published models and extensions, not a claim that the shader is a certified implementation of a display standard.
 
 References: [Kim and Park OLED extension](https://doi.org/10.1080/15980316.2022.2077849), [revised chroma](https://doi.org/10.1002/col.22792), [Hellwig 2022 H-K term](https://doi.org/10.1002/col.22793), and [Hellwig 2023 H-K term](https://doi.org/10.1002/col.22910).
