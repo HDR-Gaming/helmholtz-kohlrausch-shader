@@ -4,17 +4,15 @@
 // Li et al. (2017) CAM16 has no H-K term. The classic path pairs its M with
 // the Kim/Park OLED extension (10.1080/15980316.2022.2077849).
 // Revised chroma: 10.1002/col.22792. H-K terms: 10.1002/col.22793 and 10.1002/col.22910.
-// Keep the two adjustable modes at indices 0 and 1 for existing presets.
-
 uniform int HKModel <
     ui_type = "combo";
-    ui_items = "Custom: Hellwig 2023 / 2022 blend\0Custom: CAM16 2017 + OLED HDR\0CAM16 2017 + OLED H-K\0Hellwig 2022 (hue dependent)\0Hellwig 2023 (quadratic)\0";
+    ui_items = "CAM16 2017 + OLED H-K\0Hellwig 2022 (hue dependent)\0Hellwig 2023 (quadratic)\0";
     ui_label = "CAM16 H-K Model";
     ui_tooltip = "2017 + OLED: a starting point for WOLED or QD-OLED; the H-K extension was studied on both.\n"
                  "2022: try for its explicit hue-dependent H-K term. 2023: try its newer quadratic model.\n"
                  "2022 and 2023 are not tied to a panel type; compare on any HDR10 display and choose by eye.\n"
-                 "CAM16 2017 itself has no H-K term. Custom modes add adjustable hue weighting; Custom OLED also has a highlight floor.";
-> = 1;
+                 "CAM16 2017 itself has no H-K term; the OLED H-K extension is paired with it.";
+> = 0;
 
 uniform float Strength <
     ui_type = "slider";
@@ -25,17 +23,7 @@ uniform float Strength <
     ui_tooltip = "0: preserve the original look (bypass). 0.25-0.45: a subtler, filmic balance; adjust to taste.\n"
                  "1: target full correction according to the selected model, subject to protection masks and highlight roll-off.\n"
                  "The target is the input's CAM16 J, or equal-Y neutral J if enabled. Negative values boost instead of attenuating.";
-> = 0.75;
-
-uniform float HueWeight <
-    ui_type = "slider";
-    ui_min = 0.00;
-    ui_max = 1.00;
-    ui_step = 0.05;
-    ui_label = "Hue Weight (Custom Modes Only)";
-    ui_tooltip = "Custom OLED HDR: 0 = mean hue response, 1 = full hue dependence.\n"
-                 "Custom Hellwig: 0 = 2023 quadratic, 1 = 2022 hue dependent.";
-> = 0.50;
+> = 0.35;
 
 uniform float WhiteRadius <
     ui_type = "slider";
@@ -149,10 +137,9 @@ static const float CAM16_FL     = 0.58480357;
 static const float CAM16_FL_025 = 0.87448528;
 static const float CAM16_AW     = 34.8706597;
 
-static const int CUSTOM_OLED = 1;
-static const int CAM16_2017 = 2;
-static const int HELLWIG_2022 = 3;
-static const int HELLWIG_2023 = 4;
+static const int CAM16_2017 = 0;
+static const int HELLWIG_2022 = 1;
+static const int HELLWIG_2023 = 2;
 
 float3 PQToLinear(float3 pq)
 {
@@ -219,7 +206,7 @@ float2 CAM16Lightness(float3 rgb_p, float cz, float Nc, float Ncb, float chromaF
     // cos(h) and sin(h) directly from the opponent vector.
     float ch = a / abLen;
     float sh = b / abLen;
-    if (HKModel == CUSTOM_OLED || HKModel == CAM16_2017)
+    if (HKModel == CAM16_2017)
     {
         float et = 0.25 * (3.8 - 0.41614684 * ch - 0.90929743 * sh); // cos(h + 2 radians)
         float denom = rgb_a.r + rgb_a.g + 1.05 * rgb_a.b + 0.305;
@@ -228,11 +215,6 @@ float2 CAM16Lightness(float3 rgb_p, float cz, float Nc, float Ncb, float chromaF
         float M = C * CAM16_FL_025;
         float f1 = 0.085 + 0.116 * sqrt(max(0.5 * (1.0 - sh), 0.0));
         float f2 = max(2.5 - 0.025 * J, 0.0);
-        if (HKModel == CUSTOM_OLED)
-        {
-            f1 = lerp(0.15884789, f1, saturate(HueWeight));
-            f2 = max(f2, 0.25);
-        }
         return float2(J, J + 1.107 * f1 * f2 * M);
     }
 
@@ -252,7 +234,7 @@ float2 CAM16Lightness(float3 rgb_p, float cz, float Nc, float Ncb, float chromaF
 
     float fh = 0.792 - 0.160 * ch + 0.132 * c2 - 0.405 * sh + 0.080 * s2;
     float J_2022 = J + fh * pow(C, 0.587);
-    return float2(J, HKModel == HELLWIG_2022 ? J_2022 : lerp(J_2023, J_2022, saturate(HueWeight)));
+    return float2(J, J_2022);
 }
 
 float ComputeCAM16HKScale(float3 nitsRGB, float lumaNits)
@@ -263,7 +245,7 @@ float ComputeCAM16HKScale(float3 nitsRGB, float lumaNits)
     float cz = c * (1.48 + sqrt(n));
     float Ncb = 1.0;
     float chromaFactor = 1.0;
-    if (HKModel == CUSTOM_OLED || HKModel == CAM16_2017)
+    if (HKModel == CAM16_2017)
     {
         Ncb = 0.725 * pow(1.0 / n, 0.2);
         chromaFactor = pow(1.64 - pow(0.29, n), 0.73);

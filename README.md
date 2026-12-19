@@ -19,8 +19,8 @@ The defaults prioritize protection as well as correction. Use the split-screen d
 
 | Control | Starting guidance |
 | --- | --- |
-| **H-K Compensation Strength** | `0` bypasses correction and preserves the original look. `0.25-0.45` is a subtler starting range for a balanced, filmic look. `1` targets full correction under the selected model, subject to protections and the solver. The default is `0.75`. |
-| **CAM16 H-K Model** | The default is **Custom: CAM16 2017 + OLED HDR**. The two custom modes expose **Hue Weight**. The other options use the non-custom OLED, Hellwig 2022, or Hellwig 2023 H-K formulas. |
+| **H-K Compensation Strength** | `0` bypasses correction and preserves the original look. `0.25-0.45` is a subtler starting range for a balanced, filmic look. `1` targets full correction under the selected model, subject to protections and the solver. The default is `0.35`. |
+| **CAM16 H-K Model** | Choose **CAM16 2017 + OLED H-K**, **Hellwig 2022**, or **Hellwig 2023**. The default is CAM16 2017. |
 | **Daylight White Lock** | `3.5` is the default radius, including allowance for 10-bit PQ rounding. Increase it to protect a wider range of daylight-like whites; `0` disables the lock. Neutral greys pass through regardless. |
 | **Skin Tone Protection** | `1` preserves typical D65 skin-like colors; `0.5` allows partial correction and `0` disables protection. This is a color mask, not face detection, so it also affects similar warm colors. |
 | **Specular Roll-Off Start** | The default `1.25` starts the highlight fade at 1.25 times paper white, subject to a peak-based cap. Lower values protect more highlights; higher values allow correction to extend further into highlights. |
@@ -39,10 +39,9 @@ Some tone mappers reduce highlight saturation or use cone-based luminance withou
 
 ## Models and references
 
-- **CAM16 2017 + OLED H-K:** CAM16 provides the underlying color appearance quantities; the H-K term is the OLED extension by Kim and Park. CAM16 itself does not include that term. The custom OLED mode adds adjustable hue weighting and a highlight floor.
+- **CAM16 2017 + OLED H-K:** CAM16 provides the underlying color appearance quantities; the H-K term is the OLED extension by Kim and Park. CAM16 itself does not include that term.
 - **Hellwig 2022:** `J + f(h) * C^0.587`, using revised chroma.
 - **Hellwig 2023:** `sqrt(J^2 + 66 * C)`, using revised chroma.
-- **Custom Hellwig blend:** interpolates between the 2023 and 2022 results with **Hue Weight**.
 
 For WOLED and QD-OLED displays, the CAM16 2017 + OLED extension is a reasonable starting point: the OLED extension was studied using both display types. Try Hellwig 2022 if you want its explicitly hue-dependent H-K term, or Hellwig 2023 to compare its newer quadratic model. Neither Hellwig model is restricted to a particular panel type; they can also be compared on an HDR10 LCD or Mini-LED display. Choose based on the image and your viewing conditions, not the year alone. These studies do not establish one universally best model for every HDR gaming display.
 
